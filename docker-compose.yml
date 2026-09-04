@@ -1,0 +1,9 @@
+services:
+
+  api:
+    build: .
+    container_name: loan_api
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
