@@ -9,8 +9,34 @@ from sqlalchemy.orm import declarative_base, sessionmaker
 load_dotenv()
 
 
-# PostgreSQL connection URL
-DATABASE_URL = os.getenv("DATABASE_URL")
+def _database_url() -> str:
+    """Pick the database URL.
+
+    DATABASE_URL is optional. Hosts such as Vercel + Neon hand out URLs that
+    start with ``postgres://`` or ``postgresql://``; SQLAlchemy needs the
+    driver named, so both are rewritten to ``postgresql+psycopg://``.
+    With no URL at all the app still runs, on a throwaway SQLite file, so the
+    API and its predictions work even before a database is connected.
+    """
+    url = (
+        os.getenv("DATABASE_URL")
+        or os.getenv("POSTGRES_URL")
+        or ""
+    ).strip()
+
+    if not url:
+        tmp_dir = "/tmp" if os.path.isdir("/tmp") else "."
+        return f"sqlite:///{tmp_dir}/loan_eligibility.db"
+
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix):]
+
+    return url
+
+
+# Database connection URL
+DATABASE_URL = _database_url()
 
 
 # Create database engine

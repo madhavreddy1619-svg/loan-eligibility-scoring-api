@@ -470,3 +470,11 @@ A real lending system would require proper financial datasets, extensive model v
 Madhav Reddy Gundaram
 
 M.S. in Computer Science & Information Technology
+
+## Deploy on Vercel (free)
+
+1. Import this repo at vercel.com/new and press **Deploy**. Vercel finds the FastAPI app in `app/main.py` by itself.
+2. In the project, open **Storage → Create Database → Neon**, connect it to the project, then **Redeploy**. Vercel adds `DATABASE_URL` for you.
+3. Open `https://<your-project>.vercel.app/docs` to try `/predict` in the browser.
+
+`DATABASE_URL` is the only setting and it is optional: without it the API runs on a temporary SQLite file, so predictions still work but history is not kept.
